@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filing Cabinet Organizer</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --chris-color: #1d4ed8;
+            --chris-bg: #dbeafe;
+            --marisa-color: #be185d;
+            --marisa-bg: #fce7f3;
+            --both-color: #047857;
+            --both-bg: #d1fae5;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 24px 16px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            background: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .filter-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .tab-number {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-chris {
+            background: var(--chris-bg);
+            color: var(--chris-color);
+        }
+
+        .badge-marisa {
+            background: var(--marisa-bg);
+            color: var(--marisa-color);
+        }
+
+        .badge-both {
+            background: var(--both-bg);
+            color: var(--both-color);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .card-contents {
+            margin-top: auto;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 12px;
+        }
+
+        .contents-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 0.85rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            padding: 4px 8px;
+            border-radius: 6px;
+            line-height: 1.3;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (min-width: 640px) {
+            .controls {
+                flex-direction: row;
+                align-items: center;
+            }
+            .search-box {
+                flex: 1;
+            }
+            .filter-buttons {
+                flex: 0 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Filing Cabinet Organizer</h1>
+        <p class="subtitle">Quick search and location finder for household documents</p>
+    </header>
+
+    <div class="controls">
+        <div class="search-box">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="searchInput" placeholder="Search by document name, category, or tab #...">
+        </div>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setFilter('All')">All</button>
+            <button class="filter-btn" onclick="setFilter('Chris')">Chris</button>
+            <button class="filter-btn" onclick="setFilter('Marisa')">Marisa</button>
+            <button class="filter-btn" onclick="setFilter('Both')">Both</button>
+        </div>
+    </div>
+
+    <div class="grid" id="cabinetGrid"></div>
+
+    <script>
+        const tabsData = [
+            {
+                tab: 1,
+                owner: "Chris",
+                title: "Scranton Documents",
+                items: ["Quality Assurance Certificate", "Orders to NRC"]
+            },
+            {
+                tab: 2,
+                owner: "Both",
+                title: "Honey Documents",
+                items: ["Shots", "Training Certificate"]
+            },
+            {
+                tab: 3,
+                owner: "Chris",
+                title: "Navy Documents",
+                items: ["USNA documents", "Move USNA to Charleston", "Move Charleston to SD", "Fitreps", "Nuclear Power training certificates"]
+            },
+            {
+                tab: 4,
+                owner: "Marisa",
+                title: "Occupational Therapy Documents",
+                items: ["Professional references", "Patient material", "W2"]
+            },
+            {
+                tab: 5,
+                owner: "Chris",
+                title: "Jeep Documents",
+                items: ["California registration", "Title", "Purchase documents", "Old Maryland registration"]
+            },
+            {
+                tab: 6,
+                owner: "Both",
+                title: "College Transcripts",
+                items: ["UMD transcript", "MUSC transcript"]
+            },
+            {
+                tab: 7,
+                owner: "Both",
+                title: "Vital Records",
+                items: ["Birth certificate", "Social security card", "Marriage license"]
+            },
+            {
+                tab: 8,
+                owner: "Chris",
+                title: "Navy Admin Documents",
+                items: ["VA letter", "TSP letter"]
+            },
+            {
+                tab: 9,
+                owner: "Both",
+                title: "Investment Documents",
+                items: ["Dallas 'Stay in Contact' Trust"]
+            },
+            {
+                tab: 10,
+                owner: "Chris",
+                title: "Autographs",
+                items: ["Red Sox Autographs"]
+            },
+            {
+                tab: 11,
+                owner: "Marisa",
+                title: "Ford and Honda Documents",
+                items: ["Carmax sale receipts", "Honda purchase receipts", "California registration"]
+            },
+            {
+                tab: 12,
+                owner: "Both",
+                title: "Medical Paperwork",
+                items: ["Miscellaneous medical paperwork"]
+            }
+        ];
+
+        let currentFilter = 'All';
+
+        function renderTabs() {
+            const grid = document.getElementById('cabinetGrid');
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            const filteredData = tabsData.filter(item => {
+                const matchesFilter = (currentFilter === 'All') || (item.owner === currentFilter);
+                
+                const matchesSearch = searchQuery === '' || 
+                    `tab ${item.tab}`.includes(searchQuery) ||
+                    item.tab.toString().includes(searchQuery) ||
+                    item.title.toLowerCase().includes(searchQuery) ||
+                    item.owner.toLowerCase().includes(searchQuery) ||
+                    item.items.some(i => i.toLowerCase().includes(searchQuery));
+
+                return matchesFilter && matchesSearch;
+            });
+
+            grid.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                grid.innerHTML = `<div class="no-results">No documents found matching your search or filter.</div>`;
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                const badgeClass = item.owner.toLowerCase() === 'chris' ? 'badge-chris' :
+                                   item.owner.toLowerCase() === 'marisa' ? 'badge-marisa' : 'badge-both';
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="tab-number">Tab ${item.tab}</span>
+                        <span class="badge ${badgeClass}">${item.owner}</span>
+                    </div>
+                    <div class="card-title">${item.title}</div>
+                    <div class="card-contents">
+                        <div class="contents-label">Contents</div>
+                        <div class="tags-list">
+                            ${item.items.map(i => `<span class="tag">${i}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === filter);
+            });
+            renderTabs();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', renderTabs);
+
+        renderTabs();
+    </script>
+</body>
+</html>
